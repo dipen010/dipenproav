@@ -73,7 +73,7 @@ button{font-family:inherit}
 @media(min-width:900px){.stage{padding:0 14px}}
 .card{position:relative;aspect-ratio:1.75/1;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1);cursor:pointer;border-radius:20px}
 .card.flip{transform:rotateY(180deg)}
-.side{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 24px 50px rgba(6,11,28,.45),0 0 0 1px rgba(224,189,126,.25) inset}
+.side{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 14px 30px rgba(6,11,28,.35),0 0 0 1px rgba(224,189,126,.25) inset}
 .front{background:radial-gradient(130% 120% at 100% 0%,#1c3170,var(--navy) 55%,#0a1430);color:#fff;padding:clamp(16px,5vw,24px);display:flex;flex-direction:column;justify-content:space-between}
 .front::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.14) 45%,transparent 60%);transform:translateX(var(--sx,-60%));transition:transform .2s}
 .chip{width:42px;height:32px;border-radius:7px;background:linear-gradient(135deg,#f3d9a4,#b8914f);position:relative}
@@ -90,9 +90,10 @@ button{font-family:inherit}
 #qr svg{width:100%;height:auto;display:block}
 .back h2{margin:0 0 4px;font-size:clamp(16px,4.6vw,20px);line-height:1.15}
 .back p{margin:0;font-size:13px;color:#5b6378}
-.flipbar{display:flex;justify-content:center;gap:10px;margin-top:12px}
-.pill.demo{background:var(--sand);color:#10172b;border-color:var(--sand)}
-.pill{border:1px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:13px;font-weight:500;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}
+.flipbar{display:flex;justify-content:center;gap:10px;margin-top:20px;position:relative;z-index:5}
+.pill:active{transform:scale(.96)}
+.pill.demo{background:linear-gradient(180deg,#ecc98a,#d4a85a);color:#10172b;border-color:#c99a4a;font-weight:600}
+.pill{border:1px solid var(--field);background:var(--sheet);color:var(--ink);border-radius:999px;padding:9px 18px;font-size:13.5px;font-weight:600;box-shadow:0 6px 16px rgba(6,11,28,.14),0 1px 0 rgba(255,255,255,.6) inset;transition:transform .15s;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}
 </style>
 <div class="stage">
   <div class="card" id="card" data-act="flip">
