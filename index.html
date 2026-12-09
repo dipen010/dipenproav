@@ -218,6 +218,11 @@ fieldset+fieldset{margin-top:16px}
 .chips input:checked+span{background:var(--navy);color:#fff;border-color:var(--sand);box-shadow:0 0 0 2px rgba(224,189,126,.35)}
 .chips input:checked+span small{color:var(--sand)}
 .chips input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
+.dt{display:block;max-width:260px}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
+.slots label,.slots span{width:100%}
+.slots span{align-items:center;text-align:center;padding:9px 6px}
+@media(max-width:560px){.slots{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(max-width:420px){.f2{grid-template-columns:minmax(0,1fr)}}
 .demo-box input[type=text],.demo-box input[type=date]{width:100%;font-size:16px;font-family:inherit;padding:11px 13px;border-radius:12px;border:1px solid var(--field);background:light-dark(#f6f7fb,#0b1430);color:var(--ink);min-height:46px}
@@ -243,10 +248,8 @@ fieldset+fieldset{margin-top:16px}
       <fieldset><legend class="lbl">Topic</legend>
       <div class="chips" id="prodChips"></div></fieldset>
       <fieldset><legend class="lbl">When <span style="font-weight:500;color:var(--mute)">(India time, IST)</span></legend>
-      <div class="f2">
-        <div><input type="date" id="dDate" aria-label="Meeting date"></div>
-        <div class="chips" id="slotChips"></div>
-      </div></fieldset>
+      <input type="date" id="dDate" aria-label="Meeting date" class="dt">
+      <div class="chips slots" id="slotChips" role="radiogroup" aria-label="Time slot"></div></fieldset>
       <fieldset><legend class="lbl">You</legend>
       <div class="f2">
         <input type="text" id="dName" placeholder="Your name" autocomplete="name" aria-label="Your name">
