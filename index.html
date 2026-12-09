@@ -119,6 +119,7 @@ button{font-family:inherit}
   <a class="pill demo" href="#demo" data-act="book-meeting-jump"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Book a meeting</a></div>
 </div>
 
+<div class="save"><a class="btn" id="saveBtn" href="/dipenkumar-gajjar.vcf" data-act="save-contact"><span aria-hidden="true">+</span> Save Contact</a></div>
 </div><!-- /left -->
 <main class="right">
 
@@ -313,12 +314,11 @@ fieldset+fieldset{margin-top:16px}
 .save .btn::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(224,189,126,.35) 50%,transparent 65%);animation:sh 3.2s infinite}
 @keyframes sh{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 .save .btn span{color:var(--sand);font-size:22px;line-height:0}
-@media(min-width:900px){.save{position:static;background:none;padding:28px 0 0;justify-content:flex-start}}
+@media(min-width:900px){.save{position:static;background:none;padding:22px 14px 0;display:block}.save .btn{max-width:none}}
 .toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));bottom:auto;transform:translate(-50%,20px);background:#10172b;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.3s;z-index:9;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .toast{transform:translate(-50%,-20px)}.toast.on{transform:translate(-50%,0)}
 </style>
-<div class="save"><a class="btn" id="saveBtn" href="/dipenkumar-gajjar.vcf" data-act="save-contact"><span aria-hidden="true">+</span> Save Contact</a></div>
 <div class="toast" id="toast" role="status"></div>
 
 </main>
