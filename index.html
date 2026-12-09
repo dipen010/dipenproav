@@ -221,6 +221,19 @@ fieldset+fieldset{margin-top:16px}
 .chips input:checked+span small{color:var(--sand)}
 .chips input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
 .dt{display:block;max-width:260px}
+#demo[hidden]{display:none}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dh h2{margin:0 0 14px}
+.xbtn{border:1px solid var(--line);background:var(--sheet);color:var(--mute);border-radius:12px;min-width:44px;height:44px;font-size:20px;cursor:pointer;margin-bottom:14px}
+.when{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;max-width:340px}
+.when .dt{max-width:none}
+.tsel{width:100%;font-size:16px;font-family:inherit;padding:11px 13px;border-radius:12px;border:1px solid var(--field);background:light-dark(#f6f7fb,#0b1430);color:var(--ink);min-height:46px}
+.tsub{display:block;margin-top:6px;font-size:12.5px;color:var(--mute);min-height:1em}
+.demo-box textarea{width:100%;font-size:16px;font-family:inherit;padding:11px 13px;border-radius:12px;border:1px solid var(--field);background:light-dark(#f6f7fb,#0b1430);color:var(--ink);min-height:70px;resize:vertical}
+.btn.gbook{display:none;margin:0 0 14px;background:#1a73e8;color:#fff}
+.btn.gbook.on{display:flex}
+.or{display:none;text-align:center;color:var(--mute);font-size:13px;margin:0 0 12px}
+.or.on{display:block}
 .slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
 .slots label,.slots span{width:100%}
 .slots span{align-items:center;text-align:center;padding:9px 6px}
@@ -242,16 +255,19 @@ fieldset+fieldset{margin-top:16px}
 .mwhen{margin:10px 0 0;font-size:14.5px}
 .demo-box .btn.line{margin-top:10px;background:transparent;color:var(--ink);border:1px solid var(--line)}
 </style>
-<section class="sec" id="demo" aria-labelledby="dH">
-  <h2 id="dH">Book an online meeting</h2>
+<section class="sec" id="demo" aria-labelledby="dH" hidden>
+  <div class="dh"><h2 id="dH" tabindex="-1">Book an online meeting</h2><button class="xbtn" type="button" id="dClose" aria-label="Close meeting booking">×</button></div>
   <div class="demo-box">
-    <p>Pick a slot and get a video-meeting link instantly. Send it to me on WhatsApp and I'll confirm.</p>
+    <a class="btn gbook" id="gBook" href="#" target="_blank" rel="noopener" data-act="google-booking">Pick a time on my Google Calendar · Google Meet</a>
+    <p class="or" id="gOr">— or send me a request on WhatsApp —</p>
+    <p>Pick a day and time and get a video-meeting link instantly. Send it to me on WhatsApp and I'll confirm.</p>
     <form id="demoForm" novalidate>
-      <fieldset><legend class="lbl">Topic</legend>
-      <div class="chips" id="prodChips"></div></fieldset>
+      <fieldset><legend class="lbl">What would you like to discuss? <span style="font-weight:500;color:var(--mute)">(optional)</span></legend>
+      <textarea id="dTopic" rows="2" placeholder="e.g. a project, a product, a partnership…" aria-label="What would you like to discuss"></textarea></fieldset>
       <fieldset><legend class="lbl">When <span style="font-weight:500;color:var(--mute)">(India time, IST)</span></legend>
-      <input type="date" id="dDate" aria-label="Meeting date" class="dt">
-      <div class="chips slots" id="slotChips" role="radiogroup" aria-label="Time slot"></div></fieldset>
+      <div class="when"><input type="date" id="dDate" aria-label="Meeting date" class="dt">
+      <select id="dTime" class="tsel" aria-label="Meeting time (1 hour)"></select></div>
+      <small class="tsub" id="tSub"></small></fieldset>
       <fieldset><legend class="lbl">You</legend>
       <div class="f2">
         <input type="text" id="dName" placeholder="Your name" autocomplete="name" aria-label="Your name">
@@ -267,8 +283,7 @@ fieldset+fieldset{margin-top:16px}
       <a class="btn green" id="dSend" href="#" data-act="book-meeting">Send to Dipen to confirm →</a>
       <a class="btn line" id="gcal" href="#" data-act="add-calendar">Add to Google Calendar</a>
     </div>
-    <p class="cal" id="calWrap">Prefer to pick a slot yourself? <a id="calLink" href="#" data-act="calendar">Open my calendar</a></p>
-  </div>
+      </div>
 </section>
 
 <section class="sec" aria-labelledby="bH">
@@ -341,12 +356,11 @@ const ME = {
 };
 const CARD_URL = "https://dipenproav.com";    /* your final link, e.g. https://dipenproav.com */
 const GOATCOUNTER = ""; /* optional analytics, e.g. https://dipen.goatcounter.com/count */
-const BOOKING_URL = ""; /* optional: Google Calendar appointment page — adds an "Open my calendar" link */
+const BOOKING_URL = ""; /* optional: Google Calendar appointment-schedule link — adds a "Google Calendar · Google Meet" button */
 /* Contact file, WhatsApp/Call/Email links and the QR are written into the HTML and the .vcf file —
    change them there (or ask Claude to rebuild) if your number or email changes. */
 
 /* Demo products */
-const PRODUCTS = ["BrightSign", "tvONE", "Green Hippo"];
 
 /* EXPO MODE — switches on automatically between from and to (inclusive, IST dates).
    Leave from/to empty to keep it off. The text below is only a SAMPLE. */
@@ -467,38 +481,50 @@ $("mePic").src = PHOTO;
 
 /* ---------- Book an online meeting (auto Jitsi Meet link) ---------- */
 const chip = (name, type, val, label, sub, checked) => `<label><input type="${type}" name="${name}" value="${esc(val)}"${checked ? " checked" : ""}><span>${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ""}</span></label>`;
-$("prodChips").innerHTML = PRODUCTS.map(p => chip("prod", "checkbox", p, p, "", false)).join("");
-const SLOTS = [["10:00","10:00 AM"],["11:30","11:30 AM"],["14:00","2:00 PM"],["15:30","3:30 PM"],["17:00","5:00 PM"]];
+const fmt12 = h => `${(h + 11) % 12 + 1}:00 ${h < 12 ? "AM" : "PM"}`;
+const SLOTS = []; for (let h = 10; h <= 17; h++) SLOTS.push([String(h).padStart(2, "0") + ":00", `${fmt12(h)} – ${fmt12(h + 1)}`]);
 const localTZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const notIST = !["Asia/Kolkata", "Asia/Calcutta"].includes(localTZ);
 const localSub = (date, hm) => notIST ? new Date(`${date}T${hm}:00+05:30`).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}) + " your time" : "";
 const drawSlots = () => {
-  const keep = (document.querySelector("input[name=slot]:checked") || {}).value || SLOTS[0][0], d = $("dDate").value || today;
-  $("slotChips").innerHTML = SLOTS.map(p => chip("slot", "radio", p[0], p[1], localSub(d, p[0]), p[0] === keep)).join("");
+  const d = $("dDate").value || today, n = istNow(), keep = $("dTime").value;
+  const ok = SLOTS.filter(p => d !== n.date || +p[0].slice(0, 2) * 60 >= n.mins + 60);
+  $("dTime").innerHTML = (ok.length ? ok : SLOTS).map(p => `<option value="${p[0]}"${p[0] === keep ? " selected" : ""}>${p[1]}</option>`).join("");
+  const ls = localSub(d, $("dTime").value); $("tSub").textContent = ls ? "= " + ls : "1-hour slot";
 };
+{ const n = istNow(); let d = new Date(n.date + "T12:00");
+  if (d.getDay() === 0 || n.mins + 60 > 17 * 60) d.setDate(d.getDate() + 1);
+  if (d.getDay() === 0) d.setDate(d.getDate() + 1);
+  $("dDate").value = d.toLocaleDateString("en-CA"); }
 drawSlots();
 $("dDate").min = today;
 $("dDate").addEventListener("change", drawSlots);
-if (BOOKING_URL) { $("calWrap").style.display = "block"; $("calLink").href = BOOKING_URL; }
+$("dTime").addEventListener("change", drawSlots);
+if (BOOKING_URL) { $("gBook").href = BOOKING_URL; $("gBook").classList.add("on"); $("gOr").classList.add("on"); }
+/* show the booking section only when asked for */
+const openDemo = (focus = true) => { $("demo").hidden = false; $("demo").scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "start"}); if (focus) setTimeout(() => $("dH").focus({preventScroll: true}), 350); };
+document.querySelectorAll('a[href="#demo"]').forEach(a => a.addEventListener("click", e => { e.preventDefault(); openDemo(); }));
+$("dClose").addEventListener("click", () => { $("demo").hidden = true; document.querySelector('a[href="#demo"]').focus(); });
+if (location.hash === "#demo") openDemo(false);
 $("demoForm").addEventListener("submit", e => {
   e.preventDefault();
   const v = n => [...document.querySelectorAll(`input[name=${n}]:checked`)].map(x => x.value);
-  const name = $("dName").value.trim(), co = $("dCo").value.trim(), date = $("dDate").value, slot = v("slot")[0];
+  const name = $("dName").value.trim(), co = $("dCo").value.trim(), date = $("dDate").value, slot = $("dTime").value;
   const err = (m, el) => { $("dErr").textContent = m; if (el) el.focus(); };
   const now = istNow();
   if (!date) return err("Please pick a date.", $("dDate"));
   if (date < now.date) return err("Please pick today or a future date.", $("dDate"));
   if (new Date(date + "T12:00").getDay() === 0) return err("Sundays are off — please pick Monday to Saturday.", $("dDate"));
   const [sh, sm] = slot.split(":").map(Number);
-  if (date === now.date && sh * 60 + sm < now.mins + 60) return err("That slot is too soon today — pick a later slot or another day.");
+  if (date === now.date && sh * 60 + sm < now.mins + 60) return err("That time is too soon today — pick a later time or another day.", $("dTime"));
   if (!name) return err("Please add your name.", $("dName"));
   $("dErr").textContent = "";
   const rnd = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
   const room = `https://meet.jit.si/DipenProAV-${rnd}`;
   const label = SLOTS.find(x => x[0] === slot)[1];
   const day = new Date(date + "T00:00").toLocaleDateString("en-IN", {weekday: "short", day: "numeric", month: "short", year: "numeric"});
-  const topics = v("prod").join(", ") || "General discussion";
-  const [hh, mm] = slot.split(":").map(Number), endM = hh * 60 + mm + 30;
+  const topics = $("dTopic").value.trim().replace(/\s+/g, " ") || "General discussion";
+  const [hh, mm] = slot.split(":").map(Number), endM = hh * 60 + mm + 60;
   const d8 = date.replace(/-/g, ""), t = (h, m) => String(h).padStart(2, "0") + String(m).padStart(2, "0") + "00";
   const gcal = "https://calendar.google.com/calendar/render?action=TEMPLATE"
     + "&text=" + encodeURIComponent(`Online meeting: ${name}${co ? " (" + co + ")" : ""} × Dipenkumar Gajjar`)
@@ -507,10 +533,10 @@ $("demoForm").addEventListener("submit", e => {
     + "&details=" + encodeURIComponent(`Topic: ${topics}\nJoin: ${room}`)
     + "&location=" + encodeURIComponent(room)
     + "&add=" + encodeURIComponent(ME.email);
-  const msg = [`Hi Dipen, I'd like to book an online meeting (from your digital card). Please confirm.`, `Name: ${name}`, co && `Company: ${co}`, `Topic: ${topics}`, `When: ${day}, ${label} IST (30 min)`, `Meeting link: ${room}`].filter(Boolean).join("\n");
+  const msg = [`Hi Dipen, I'd like to book an online meeting (from your digital card). Please confirm.`, `Name: ${name}`, co && `Company: ${co}`, `Topic: ${topics}`, `When: ${day}, ${label} IST (1 hour)`, `Meeting link: ${room}`].filter(Boolean).join("\n");
   $("meetLink").href = room; $("meetLink").textContent = room.replace("https://", "");
   const ls = localSub(date, slot);
-  $("meetWhen").textContent = `${day} · ${label} IST${ls ? " (" + ls + ")" : ""} · 30 min — I'll confirm on WhatsApp`;
+  $("meetWhen").textContent = `${day} · ${label} IST${ls ? " (" + ls + ")" : ""} · 1 hour — I'll confirm on WhatsApp`;
   $("dSend").href = waLink(msg); $("gcal").href = gcal;
   $("meetBox").classList.add("on"); $("meetBox").scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "nearest"});
   toast("Meeting link ready");
